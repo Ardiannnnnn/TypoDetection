@@ -29,6 +29,8 @@ export function Information({ locale, design, terms = false }: Edition & { terms
           "When you select “Check PDF”, your file and its name are sent to the server. Administrators can see the filename, results and technical logs.")}</p>
         <p>{say("Server menghapus berkas masukan setelah proses selesai atau gagal. Pembersihan hasil dan log layanan gratis dijadwalkan 24 jam setelah unggahan. Pemeriksaan yang masih berjalan ditunggu hingga selesai.",
           "The server deletes the input file after processing or failure. Free review results and logs are scheduled for removal 24 hours after upload. Active jobs finish first.")}</p>
+        <p>{say("Riwayat gratis menyimpan ID pemeriksaan, waktu, status, jumlah halaman, dan pengenal sesi tersamarkan selama 90 hari. Admin dapat membatasi unggahan gratis dari sesi yang sama hingga 90 hari sejak pembatasan.",
+          "Free review history keeps the review ID, time, status, page count and a pseudonymous session ID for 90 days. Administrators can restrict new free uploads from that session for up to 90 days.")}</p>
         <p>{say("Cookie sesi memberi akses ke hasil. Tab ini menyimpan ID pemeriksaan agar halaman dapat dimuat ulang. Jangan berbagi sesi peramban untuk dokumen pribadi.",
           "A session cookie grants access to your results. This tab stores the review ID so it can resume after a reload. Avoid using a shared browser session for private files.")}</p>
       </>}
