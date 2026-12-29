@@ -1,43 +1,79 @@
 import type { Metadata } from "next";
+import Link from "next/link";
+import { ArrowRight, ChevronDown, FileText } from "lucide-react";
 import SiteHeader from "@/components/review/SiteHeader";
+import ReviewSymbol from "@/components/review/ReviewSymbol";
+import Footer from "@/components/review/Legal";
+import { edition, labels, type PaperRoute } from "@/components/review/design";
 import {
-  buildBreadcrumbJsonLd,
-  buildFaqJsonLd,
-  buildSiteMetadata,
-  serializeJsonLd,
+  buildBreadcrumbJsonLd, buildFaqJsonLd, buildSiteMetadata, serializeJsonLd,
 } from "@/lib/site";
 
-export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
-  return buildSiteMetadata((await params).locale, "/guide");
+export async function generateMetadata(props: PaperRoute): Promise<Metadata> {
+  const { locale } = await edition(props);
+  return buildSiteMetadata(locale, "/guide");
 }
-export default async function Guide({ params }: { params: Promise<{ locale: string }> }) {
-  const { locale } = await params;
-  const en = locale === "en";
-  const say = (id: string, english: string) => en ? english : id;
+
+export default async function Guide(props: PaperRoute) {
+  const config = await edition(props);
+  const { locale, design } = config;
+  const { say, link } = labels(config);
+  const title = say("Membaca hasil", "Reading your results");
   const faqs: ReadonlyArray<readonly [string, string]> = [
-    [say("PDF apa yang bisa diperiksa?", "Which PDFs can I review?"), say("PDF dengan teks yang bisa dipilih, maksimal 50 MiB. PDF hasil scan belum didukung OCR.", "PDFs with selectable text, up to 50 MiB. Scanned PDFs are not supported by OCR.")],
-    [say("Apakah dokumen asli berubah?", "Does my original document change?"), say("Tidak. Hasil disimpan sebagai salinan PDF berpenanda. Perbaikan tetap dilakukan pada dokumen sumber Anda.", "No. Results are saved as a separate annotated PDF. Make revisions in your source document.")],
-    [say("Apakah semua kesalahan akan ditemukan?", "Will every issue be found?"), say("Belum. Kosakata, konteks bahasa, dan ekstraksi PDF masih terbatas. Tidak adanya temuan bukan jaminan seluruh tulisan sudah benar.", "No. Vocabulary, language context and PDF extraction have limited coverage. No findings does not guarantee correct writing.")],
-    [say("Di mana file disimpan?", "Where are files stored?"), say("File dikirim ke server pemeriksa. Hasil tersimpan tanpa penghapusan otomatis atau akun pengguna yang membatasi akses.", "Files are sent to the review server. Results remain there without automatic deletion or per-user account access controls.")],
-    [say("Mengapa sesi lama tidak tersedia?", "Why is my previous session unavailable?"), say("Status pemeriksaan hilang saat server dimulai ulang. Unggah kembali PDF untuk memulai pemeriksaan baru.", "Review status is lost when the server restarts. Upload your PDF again to start a new review.")],
+    [say("PDF seperti apa yang bisa diperiksa?", "Which PDFs can I check?"),
+      say("Gunakan PDF berbahasa Indonesia hingga 500 MiB. Teksnya harus bisa dipilih. Buka kunci PDF sebelum mengunggahnya. Halaman berupa gambar pindaian belum bisa dibaca.",
+        "Use an Indonesian PDF up to 500 MiB with selectable text. Remove any password before uploading. Scanned images cannot be read.")],
+    [say("Bagaimana cara memperbaiki tulisan?", "How do I make a correction?"),
+      say("Pilih temuan untuk melihat kalimatnya. Cocokkan dengan halaman PDF, lalu sunting dokumen sumber. Hasil unduhan berupa salinan bertanda. Berkas asli tetap utuh.",
+        "Select a finding to see the sentence. Check the PDF page and edit your source document. The download is an annotated copy. Your original file stays intact.")],
+    [say("Mengapa ada kata yang terlewat?", "Why can the checker miss words?"),
+      say("Kosakata dan konteks yang dikenali masih terbatas. Susunan kolom atau huruf yang sulit diekstrak juga dapat memengaruhi hasil. Tetap baca ulang bagian tanpa tanda.",
+        "Vocabulary and context coverage are limited. Columns and text extraction can also affect results. Read unmarked passages as well.")],
+    [say("Berapa lama hasil bisa dibuka?", "How long can I access the results?"),
+      say("Buka hasil di peramban yang sama dan segera unduh salinannya. Pembersihan hasil gratis dijadwalkan 24 jam setelah unggah. Akses bisa berakhir lebih awal jika sesi habis atau server dimulai ulang.",
+        "Use the same browser and download your copy promptly. Free results are scheduled for deletion 24 hours after upload. Access can end earlier if the session expires or the server restarts.")],
   ];
   const breadcrumb = buildBreadcrumbJsonLd(locale, [
-    { name: "TypoTrace", path: "" },
-    { name: say("Panduan penandaan", "Understanding highlights"), path: "/guide" },
+    { name: "Check Your Paper", path: "" }, { name: title, path: "/guide" },
   ]);
-  return <>
+  return <div className="paper" data-design={design} data-phase="guide">
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(buildFaqJsonLd(faqs)) }}/>
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(breadcrumb) }}/>
-    <SiteHeader locale={locale} section="/guide"/>
-    <main className="guide-page">
-      <h1>{say("Membaca hasil pemeriksaan", "Understanding your results")}</h1>
-      <div className="guide-colors">
-        {[["red", "Aa", say("Ejaan", "Spelling"), say("Merah menandai dugaan salah tulis. Pilih temuan untuk membaca alasannya, lalu cocokkan dengan kalimat pada PDF.", "Red marks possible spelling issues. Select a finding for its reason, then check the sentence in your PDF.")], ["blue", "a", say("Belum miring", "Missing italics"), say("Biru menandai istilah yang diduga perlu huruf miring. Periksa pemakaiannya sebelum mengubah format.", "Blue marks terms that may need italics. Check their use before changing formatting.")], ["neutral", "?", say("Perlu ditinjau", "Needs review"), say("Buktinya belum cukup. Kata tidak dikenal belum tentu salah; bagian ini tidak diberi highlight merah atau biru.", "Evidence is insufficient. An unfamiliar word is not necessarily wrong; these parts are not highlighted red or blue.")]].map(([color, symbol, title, description]) => <section key={color}><span className={`summary-symbol ${color}`} aria-hidden="true">{symbol}</span><div><h2>{title}</h2><p>{description}</p></div></section>)}
+    <SiteHeader {...config} section="/guide"/>
+    <main className="guide" id="main" tabIndex={-1}>
+      <div className="guide-title">
+        <h1>{title}</h1>
+        <Link className="primary" href={link("/upload")}><FileText aria-hidden="true"/>{say("Periksa PDF", "Check PDF")}</Link>
       </div>
-      <section className="guide-questions"><h2>{say("Sebelum memulai", "Before you begin")}</h2>
-        {faqs.map(([question, answer]) => <details key={question}><summary>{question}</summary><p>{answer}</p></details>)}
-      </section>
-      <a className="button primary" href={`/${locale}/upload`}>{say("Mulai pemeriksaan", "Start a review")}</a>
+      <div className="guide-body">
+        <section className="guide-marks" aria-label={say("Arti penanda", "What the marks mean")}>
+          <div data-kind="spelling">
+            <ReviewSymbol kind="spelling"/>
+            <h2>{say("Ejaan", "Spelling")}</h2>
+            <p>{say("Merah menandai dugaan salah tulis.", "Red highlights a possible spelling issue.")}</p>
+            <div lang="id" className="guide-example"><mark>di lakukan</mark><ArrowRight aria-hidden="true"/>dilakukan</div>
+          </div>
+          <div data-kind="missing_italic">
+            <ReviewSymbol kind="missing_italic"/>
+            <h2>{say("Huruf miring", "Italics")}</h2>
+            <p>{say("Biru menandai istilah yang mungkin perlu dicetak miring.", "Blue marks a term that may need italics.")}</p>
+            <div lang="en" className="guide-example"><mark>software</mark><ArrowRight aria-hidden="true"/><i>software</i></div>
+          </div>
+          <div data-kind="review">
+            <ReviewSymbol kind="review"/>
+            <h2>{say("Tinjau", "Review")}</h2>
+            <p>{say("Kata yang belum dikenali tetap tanpa tanda di PDF. Cek apakah kata itu nama, kode, atau istilah khusus.",
+              "Unrecognized words have no PDF highlight. Check whether they are names, codes or specialist terms.")}</p>
+          </div>
+        </section>
+        <section className="questions" aria-label={say("Pertanyaan umum", "Common questions")}>
+          {faqs.map(([question, answer]) => <details key={question}>
+            <summary>{question}<ChevronDown aria-hidden="true"/></summary>
+            <p>{answer}</p>
+          </details>)}
+        </section>
+      </div>
     </main>
-  </>;
+    <Footer {...config}/>
+  </div>;
 }

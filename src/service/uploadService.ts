@@ -1,5 +1,6 @@
 import type {
   CheckResult,
+  FindingType,
   FindingsResponse,
   ProgressResponse,
   UploadResponse,
@@ -129,6 +130,7 @@ async function request<T>(path: string, options: {
   signal?: AbortSignal;
   timeout?: number;
   blob?: boolean;
+  onHeaders?: (headers: Headers) => void;
   onUploadProgress?: (progress: UploadProgress) => void;
   onDownloadProgress?: (progress: UploadProgress) => void;
 } = {}): Promise<T> {
@@ -162,6 +164,7 @@ async function request<T>(path: string, options: {
       } catch { /* HTML or empty error response: keep the readable fallback. */ }
       throw new ApiError(message, response.status);
     }
+    options.onHeaders?.(response.headers);
     if (options.blob) return await response.blob() as T;
     try {
       return await response.json() as T;
@@ -184,7 +187,7 @@ export function validatePdf(file: File): void {
     throw new ApiError("Pilih file PDF untuk diperiksa.", 0, "validation");
   }
   if (file.size === 0) throw new ApiError("File kosong. Pilih PDF yang memiliki isi.", 0, "validation");
-  if (file.size > MAX_UPLOAD_BYTES) throw new ApiError("File melebihi 500 MB.", 0, "validation");
+  if (file.size > MAX_UPLOAD_BYTES) throw new ApiError("Ukuran PDF melebihi 500 MiB.", 0, "validation");
 }
 
 export async function uploadFile(file: File, signal?: AbortSignal, onUploadProgress?: (progress: UploadProgress) => void): Promise<UploadResponse> {
@@ -246,6 +249,27 @@ export async function fetchExample(signal?: AbortSignal): Promise<File> {
   const file = new File([blob], "contoh-laporan.pdf", { type: "application/pdf" });
   validatePdf(file);
   return file;
+}
+
+export type PagePreview = { image: Blob; transform: number[] | null };
+
+export async function fetchPage(jobId: string, page: number, marks: FindingType | "",
+  signal: AbortSignal): Promise<PagePreview> {
+  if (!Number.isSafeInteger(page) || page < 1) {
+    throw new ApiError("Halaman PDF tidak valid.", 0, "validation");
+  }
+  const query = new URLSearchParams({ render_page: String(page) });
+  if (marks) query.set("marks", marks);
+  let transform: number[] | null = null;
+  const image = await request<Blob>(`/preview/${jobPath(jobId)}?${query}`, {
+    signal, blob: true,
+    onHeaders(headers) {
+      const values = headers.get("X-Page-Transform")?.trim().split(/\s+/).map(Number);
+      if (values?.length === 6 && values.every(Number.isFinite)) transform = values;
+    },
+  });
+  if (!image.size || image.type !== "image/png") return invalidResponse();
+  return { image, transform };
 }
 
 export async function downloadResult(jobId: string, fileName = "hasil-pemeriksaan.pdf", signal?: AbortSignal): Promise<void> {

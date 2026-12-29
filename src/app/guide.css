@@ -1,0 +1,100 @@
+.paper .guide {
+  max-width: 990px;
+  width: var(--wrap);
+  margin-inline: auto;
+  padding-block: clamp(38px, 6vh, 70px);
+}
+.guide-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  margin-bottom: 30px;
+}
+.guide-title h1 { font-size: clamp(1.9rem, 3vw, 2.3rem); }
+.guide-title .primary { min-height: 46px; font-size: .965rem; padding: 11px 17px; }
+.guide-marks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.guide-marks > div {
+  padding: 24px;
+  border-radius: 14px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+}
+.guide-marks h2 { font-size: 1.26rem; margin-top: 10px; letter-spacing: -.02em; }
+.guide-marks p { margin-top: 8px; color: var(--sub); text-wrap: pretty; line-height: 1.55; }
+.guide-example {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  margin-top: 18px;
+  font-size: 1.04rem;
+}
+.guide-example mark { padding: 1px 4px; border-radius: 3px; }
+.guide-example svg { color: var(--sub); width: 18px; }
+.guide .questions { margin-top: 29px; }
+.questions details { border-bottom: 1px solid var(--line); }
+.questions summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 18px;
+  min-height: 60px;
+  padding-block: 14px;
+  font-weight: 570;
+  list-style: none;
+}
+.questions summary:hover { color: var(--accent); }
+.questions summary::-webkit-details-marker { display: none; }
+.questions details[open] svg { transform: rotate(180deg); }
+.questions p { padding: 0 24px 22px 0; max-width: 74ch; color: var(--sub); line-height: 1.58; }
+[data-design="lembar"] .guide { max-width: 820px; }
+[data-design="lembar"] .guide-title h1 { font-size: 2rem; }
+[data-design="lembar"] .guide-marks {
+  background: var(--panel);
+  padding-inline: clamp(18px, 3vw, 30px);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+}
+[data-design="ruang"] .guide {
+  display: grid;
+  grid-template-columns: minmax(200px, .5fr) minmax(0, 1fr);
+  gap: 6%;
+}
+[data-design="ruang"] .guide-title { flex-direction: column; align-items: flex-start; justify-content: start; }
+[data-design="ruang"] .guide-marks > div:first-child { padding-top: 0; }
+:is([data-design="lembar"], [data-design="ruang"]) .guide-marks { display: block; }
+:is([data-design="lembar"], [data-design="ruang"]) .guide-marks > div {
+  border: 0;
+  border-radius: 0;
+  border-bottom: 1px solid var(--line);
+  padding: 24px 0;
+  background: none;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  column-gap: 24px;
+}
+[data-design="lembar"] .guide-marks > div:last-child { border: 0; }
+:is([data-design="lembar"], [data-design="ruang"]) .guide-marks svg.review-symbol { display: none; }
+:is([data-design="lembar"], [data-design="ruang"]) .guide-marks h2 { margin: 0; font-size: 1.18rem; }
+:is([data-design="lembar"], [data-design="ruang"]) .guide-marks p { grid-column: 1; margin-top: 5px; }
+:is([data-design="lembar"], [data-design="ruang"]) .guide-example { grid-column: 2; grid-row: 1 / 3; margin: 0; min-width: 208px; font-size: 1rem; }
+@media (max-width: 980px) {
+  [data-design="ruang"] .guide { display: block; max-width: 710px; }
+  [data-design="ruang"] .guide-title { flex-direction: row; align-items: center; justify-content: space-between; }
+  .guide-marks { gap: 10px; }
+  .guide-marks > div { padding: 18px; }
+}
+@media (max-width: 760px) {
+  .paper[data-design] .guide { display: flex; flex-direction: column; gap: 23px; padding-block: 30px; }
+  .paper[data-design] .guide-title { display: contents; }
+  .paper[data-design] .guide-title h1 { font-size: 1.8rem; }
+  .paper[data-design] .guide-title .primary { order: 1; align-self: start; }
+  .paper[data-design] .guide-marks { grid-template-columns: 1fr; }
+  .paper[data-design] .guide-marks > div { display: block; }
+  .guide-marks .review-symbol { float: right; margin-left: 16px; width: 35px; height: 35px; }
+  .paper[data-design] .guide-marks h2 { margin-top: 0; }
+  .paper[data-design] .guide-example { margin-top: 11px; }
+  .guide .guide-marks p { margin-top: 5px; }
+  .guide .questions { margin-top: 16px; }
+}

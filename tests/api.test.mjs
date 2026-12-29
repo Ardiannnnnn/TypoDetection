@@ -198,7 +198,7 @@ test('500 MiB validation permits larger PDFs and rejects one byte above the limi
   }
   const file = new File(['pdf'], 'too-large.pdf');
   Object.defineProperty(file, 'size', { value: 500 * 1024 * 1024 + 1 });
-  assert.throws(() => api.validatePdf(file), e => e.code === 'validation' && e.message.includes('500 MB'));
+  assert.throws(() => api.validatePdf(file), e => e.code === 'validation' && e.message.includes('500 MiB'));
 });
 
 
@@ -309,4 +309,53 @@ test('preview failures retain authorization status and reject non-PDF successful
   UploadXHR.last.getResponseHeader = () => 'text/html';
   UploadXHR.last.onload();
   await assert.rejects(invalid, e => e.code === 'response');
+});
+
+test('page previews retain the session, selected category and page transform', async () => {
+  const api = await service();
+  globalThis.fetch = async (url, options) => {
+    assert.equal(url, 'https://api.example.test/preview/job%2Fid?render_page=3&marks=spelling');
+    assert.equal(options.credentials, 'include');
+    assert.equal(options.cache, 'no-store');
+    return new Response(new Uint8Array([137, 80, 78, 71]), {
+      headers: { 'Content-Type': 'image/png', 'X-Page-Transform': '0 0.01 -0.02 0 1 0' },
+    });
+  };
+  const page = await api.fetchPage('job/id', 3, 'spelling', new AbortController().signal);
+  assert.deepEqual(page.transform, [0, 0.01, -0.02, 0, 1, 0]);
+  assert.equal(page.image.type, 'image/png');
+});
+
+test('preview handles older deployments and rejects unauthorized or invalid pages', async () => {
+  const api = await service();
+  const signal = new AbortController().signal;
+  const preview = () => api.fetchPage('job', 2, '', signal);
+  for (const matrix of [undefined, '1 2 3', '1 2 3 4 5 NaN']) {
+    const headers = new Headers({ 'Content-Type': 'image/png' });
+    if (matrix) headers.append('X-Page-Transform', matrix);
+    globalThis.fetch = async () => new Response('image', { headers });
+    assert.equal((await preview()).transform, null);
+  }
+  globalThis.fetch = async () => reply({ detail: 'Expired' }, 401);
+  await assert.rejects(preview(), e => e.status === 401);
+  globalThis.fetch = async () => reply({});
+  await assert.rejects(preview(), e => e.code === 'response');
+  await assert.rejects(api.fetchPage('job', 0, '', signal), e => e.code === 'validation');
+});
+
+test('selected glyphs merge on the same line and rotate to the rendered page', async () => {
+  const { selection } = await import('../src/components/review/marks.ts');
+  const entry = { fragments: [
+    { page: 2, bbox: [10, 20, 12, 25] },
+    { page: 2, bbox: [12, 20, 15, 25] },
+    { page: 2, bbox: [5, 35, 10, 40] },
+    { page: 3, bbox: [20, 10, 30, 15] },
+    { page: 2, bbox: null },
+  ] };
+  const marks = selection(entry, 2, [0, 0.01, -0.02, 0, 1, 0]);
+  assert.equal(marks.length, 2);
+  const geometry = marks.map(mark => Object.values(mark).map(value => Math.round(parseFloat(value))));
+  assert.deepEqual(geometry, [[50, 10, 10, 5], [20, 5, 10, 5]]);
+  assert.deepEqual(selection(entry, 2, null), []);
+  assert.deepEqual(selection(null, 2, [1, 0, 0, 1, 0, 0]), []);
 });

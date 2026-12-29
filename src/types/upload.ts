@@ -53,6 +53,8 @@ export type FindingItem = {
   type?: FindingType;
   page: number;
   target: string;
+  excerpt?: { before: string; after: string };
+  fragments?: Array<{ page: number; bbox: [number, number, number, number] | null }>;
   message?: string;
   review_reasons?: string[];
   rule_ids?: string[];
@@ -64,6 +66,7 @@ export type FindingsResponse = {
   page_size: number;
   items: FindingItem[];
   review_count?: number;
+  page_index?: Record<string, number>;
   schema_version: string;
   policy_version: string;
   resource_version: string;
