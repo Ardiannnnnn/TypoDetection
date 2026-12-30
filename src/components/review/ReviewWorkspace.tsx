@@ -19,7 +19,7 @@ function AccessNote({ review, ...config }: Step) {
   const { access } = review;
   if (access === "paid") return <div className="access-note">
     <a className="primary" href={API_BASE_URL + "/ui/"}>
-      {say("Pilih PDF dan gunakan promo", "Choose PDF and apply a promo")}
+      {say("Pilih PDF", "Choose PDF")}
     </a>
   </div>;
   if (access !== "closed" && access !== "offline") return null;
