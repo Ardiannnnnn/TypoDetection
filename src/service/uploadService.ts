@@ -130,11 +130,12 @@ async function request<T>(path: string, options: {
   signal?: AbortSignal;
   timeout?: number;
   blob?: boolean;
+  siteAsset?: boolean;
   onHeaders?: (headers: Headers) => void;
   onUploadProgress?: (progress: UploadProgress) => void;
   onDownloadProgress?: (progress: UploadProgress) => void;
 } = {}): Promise<T> {
-  const url = apiUrl(path);
+  const url = options.siteAsset ? path : apiUrl(path);
   const controller = new AbortController();
   const callerAbort = () => controller.abort();
   let timedOut = false;
@@ -153,7 +154,8 @@ async function request<T>(path: string, options: {
       method: options.method ?? "GET",
       body: options.body,
       signal: controller.signal,
-      credentials: "include",
+      credentials: options.siteAsset ? "omit" : "include",
+      mode: options.siteAsset ? "same-origin" : "cors",
       cache: "no-store",
     });
     if (!response.ok) {
@@ -244,9 +246,16 @@ export async function fetchFindings(jobId: string, options: FindingsOptions = {}
   return data as FindingsResponse;
 }
 
-export async function fetchExample(signal?: AbortSignal): Promise<File> {
-  const blob = await request<Blob>("/ui/example.pdf", { signal, blob: true });
-  const file = new File([blob], "contoh-laporan.pdf", { type: "application/pdf" });
+export const exampleNames = { report: "contoh-laporan.pdf", thesis: "contoh-skripsi.pdf" } as const;
+export type ExampleKind = keyof typeof exampleNames;
+
+export async function fetchExample(signal?: AbortSignal, kind: ExampleKind = "report"): Promise<File> {
+  const name = exampleNames[kind];
+  const blob = kind === "thesis"
+    ? await request<Blob>(`/paper/${name}`, { signal, blob: true, siteAsset: true })
+    : await request<Blob>("/ui/example.pdf", { signal, blob: true });
+  if (await blob.slice(0, 5).text() !== "%PDF-") return invalidResponse();
+  const file = new File([blob], name, { type: "application/pdf" });
   validatePdf(file);
   return file;
 }

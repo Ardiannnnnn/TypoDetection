@@ -4,8 +4,9 @@ import { createContext, useContext, useState } from "react";
 import type { Dispatch, ReactNode, SetStateAction } from "react";
 import type { Design } from "./design";
 import type { FindingType } from "@/types/upload";
+import type { ExampleKind } from "@/service/uploadService";
 
-type Pending = { design: Design; file: File | "example"; filter?: FindingType } | null;
+type Pending = { design: Design; file: File | ExampleKind; filter?: FindingType } | null;
 const PendingContext = createContext<[Pending, Dispatch<SetStateAction<Pending>>] | null>(null);
 
 export function PendingFile({ children }: { children: ReactNode }) {

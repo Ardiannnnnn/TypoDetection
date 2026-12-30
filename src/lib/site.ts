@@ -19,12 +19,12 @@ export const SITE_URL = resolveSiteUrl();
 
 export const siteCopy = {
   id: {
-    title: "Periksa ejaan dan huruf miring pada PDF | Check Your Paper",
-    description: "Tinjau salah ketik dan istilah yang perlu dicetak miring dalam laporan berbahasa Indonesia. Unduh salinan PDF dengan penanda.",
+    title: "Cek Ejaan Skripsi dan Laporan PDF | Check Your Paper",
+    description: "Periksa salah ketik dan huruf miring pada skripsi atau laporan berbahasa Indonesia. Coba contoh Bab III dan unduh PDF dengan penanda di setiap temuan.",
   },
   en: {
-    title: "Review spelling and italics in PDF reports | Check Your Paper",
-    description: "Review possible spelling issues and foreign terms that need italics in Indonesian PDF reports. Inspect findings by page and download an annotated PDF.",
+    title: "Check Indonesian Thesis and Report PDFs | Check Your Paper",
+    description: "Check your Indonesian thesis or report for typos and missing italics. Try a sample thesis chapter and download a highlighted PDF.",
   },
 };
 
@@ -34,7 +34,7 @@ export function buildSiteMetadata(locale: string, section = ""): Metadata {
   const copy = section === "/guide"
     ? { title: en ? "Understanding your PDF review | Check Your Paper" : "Panduan membaca hasil PDF | Check Your Paper", description: en ? "Understand spelling highlights, missing italics and review items in Check Your Paper." : "Kenali tanda ejaan, istilah yang perlu dicetak miring, dan bagian yang perlu ditinjau." }
     : section === "/upload"
-    ? { title: en ? "Review your PDF | Check Your Paper" : "Periksa PDF laporan Anda | Check Your Paper", description: en ? "Upload your Indonesian PDF report and review possible spelling issues and missing italics by page." : "Unggah PDF laporan dan tinjau kemungkinan salah eja dan istilah yang perlu dicetak miring per halaman." }
+    ? { title: en ? "Review your PDF | Check Your Paper" : "Periksa PDF Anda | Check Your Paper", description: en ? "Upload your Indonesian thesis or report as a PDF and review possible spelling issues and missing italics by page." : "Unggah PDF skripsi atau laporan dan tinjau ejaan serta penggunaan huruf miring per halaman." }
     : siteCopy[locale];
   const indexable = process.env.NODE_ENV === "production" && process.env.VERCEL_ENV !== "preview";
   return {

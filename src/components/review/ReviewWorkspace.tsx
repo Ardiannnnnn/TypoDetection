@@ -33,7 +33,7 @@ function AccessNote({ review, ...config }: Step) {
 function Confirm({ input, review, ...config }: Selection) {
   const { say } = labels(config);
   const file = review.source;
-  if (!file || file === "example") return null;
+  if (!file || typeof file === "string") return null;
   return <div className="step-body">
     <h1>{say("Periksa dokumen ini?", "Check this document?")}</h1>
     <div className="file-line">
@@ -67,8 +67,8 @@ function Working({ review, ...config }: Step) {
     : queued ? undefined : progress?.progress;
   const title = upload ? (value === 100 ? say("Menunggu server", "Waiting for the server") : say("Mengirim PDF", "Uploading PDF"))
     : queued ? say("Dalam antrean", "In the queue")
-    : progress ? say("Memeriksa laporan", "Checking your report") : say("Menyiapkan PDF", "Preparing PDF");
-  const closed = !upload && !review.job && review.source === "example" && ["offline","closed"].includes(review.access);
+    : progress ? say("Memeriksa PDF", "Checking your PDF") : say("Menyiapkan PDF", "Preparing PDF");
+  const closed = !upload && !review.job && typeof review.source === "string" && ["offline","closed","paid"].includes(review.access);
   return <div className="step-body">
     <h1 aria-live="polite">{closed ? say("Contoh belum tersedia", "Sample unavailable") : title}</h1>
     {closed ? <>
@@ -125,7 +125,7 @@ export default function ReviewWorkspace({ home = false, ...config }: WorkspacePr
   const main = useRef<HTMLElement>(null);
   const result = review.progress?.result;
   const phase = review.failure ? "error" : result ? "results"
-    : review.restoring || review.upload || review.job || review.source === "example" ? "busy"
+    : review.restoring || review.upload || review.job || typeof review.source === "string" ? "busy"
     : review.source ? "selected" : home ? "home" : "picker";
   const canDrop = ["home", "picker", "selected"].includes(phase) && review.access === "enabled";
   const step = { ...config, home, review, input };

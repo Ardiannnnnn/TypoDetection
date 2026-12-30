@@ -1,5 +1,6 @@
 import test, { afterEach } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
 
 const originalFetch = globalThis.fetch;
 const originalEnv = { publicBase: process.env.NEXT_PUBLIC_API_BASE_URL, mode: process.env.NODE_ENV };
@@ -166,6 +167,27 @@ test('example is fetched from backend and returned as a PDF File', async () => {
   const file = await api.fetchExample();
   assert.equal(file.name, 'contoh-laporan.pdf');
   assert.equal(file.type, 'application/pdf');
+});
+
+test('the thesis example loads the bundled PDF without session credentials', async () => {
+  const api = await service();
+  const bytes = await readFile(new URL('../public/paper/contoh-skripsi.pdf', import.meta.url));
+  globalThis.fetch = async (url, options) => {
+    assert.equal(url, '/paper/contoh-skripsi.pdf');
+    assert.equal(options.mode, 'same-origin');
+    assert.equal(options.credentials, 'omit');
+    return new Response(bytes, { headers: { 'Content-Type': 'application/pdf' } });
+  };
+  const file = await api.fetchExample(undefined, 'thesis');
+  assert.equal(file.name, 'contoh-skripsi.pdf');
+  assert.equal(file.type, 'application/pdf');
+  assert.deepEqual(Buffer.from(await file.arrayBuffer()), bytes);
+});
+
+test('a missing thesis file cannot turn an HTML fallback into a PDF upload', async () => {
+  const api = await service();
+  globalThis.fetch = async () => new Response('<html>Unavailable</html>');
+  await assert.rejects(api.fetchExample(undefined, 'thesis'), error => error.code === 'response' && error.status === 502);
 });
 
 test('public availability stays closed on private and legacy server responses', async () => {

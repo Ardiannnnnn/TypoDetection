@@ -28,8 +28,9 @@
   line-height: 1.55;
   max-width: 45ch;
   margin-block: 36px 32px;
+  text-wrap: balance;
 }
-.review-actions, .try-report, .proof-bar, .proof-bar span, .proof-bar div, .proof-edits div, .proof-edits span {
+.review-actions, .try-report, .proof-bar, .proof-bar span, .proof-bar div, .proof-edits div, .proof-edits div > span {
   display: flex;
   align-items: center;
 }
@@ -74,14 +75,14 @@
 }
 .excerpt { font: clamp(1.12rem, 1.48vw, 1.31rem)/1.58 Georgia, serif; letter-spacing: 0; }
 .excerpt h2 { font: bold 1.24em/1.25 Georgia, serif; letter-spacing: -.02em; }
-.excerpt p { margin-top: .75em; }
+.excerpt p { margin-top: .75em; text-wrap: balance; }
 .excerpt mark { color: inherit; background: var(--spelling-bg); border-bottom: 2px solid var(--spelling); }
 .excerpt .foreign { background: var(--italic-bg); border-color: var(--italic); }
 .proof-edits { margin-top: 26px; border-top: 1px solid var(--line); padding-top: 12px; }
 .proof-edits div { min-height: 44px; gap: 10px; }
 .proof-edits div > svg { color: var(--spelling); }
 .proof-edits div + div > svg { color: var(--italic); }
-.proof-edits span { margin-left: auto; gap: 10px; }
+.proof-edits div > span { margin-left: auto; gap: 10px; }
 .proof-edits span svg { width: 17px; color: var(--sub); }
 .proof-edits s { color: var(--sub); }
 @media (prefers-reduced-motion: no-preference) {
@@ -90,7 +91,7 @@
 }
 @media (max-width: 1040px) {
   .proof-edits div { font-size: .93rem; gap: 6px; }
-  .proof-edits span { gap: 5px; }
+  .proof-edits div > span { gap: 5px; }
   .review-actions { column-gap: 15px; }
 }
 @media (max-width: 920px) {
@@ -123,7 +124,7 @@
 @media (max-width: 370px) {
   .proof-edits div, .proof-bar { flex-wrap: wrap; gap: 6px; }
   .proof-edits div { padding-block: 6px; }
-  .proof-edits span { width: 100%; }
+  .proof-edits div > span { width: 100%; }
   .proof-bar { justify-content: center; }
   .review-intro h1 { font-size: 9vw; }
 }

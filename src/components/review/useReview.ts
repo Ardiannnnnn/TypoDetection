@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import {
   API_BASE_URL, ApiError, canUpload, fetchAccess, fetchExample, fetchProgress,
   isApiConfigured, MAX_UPLOAD_BYTES, uploadFile, validatePdf,
-  type UploadProgress,
+  exampleNames, type ExampleKind, type UploadProgress,
 } from "@/service/uploadService";
 import type { FindingType, ProgressResponse } from "@/types/upload";
 import { labels, type Edition } from "./design";
@@ -144,7 +144,7 @@ export function useReview({ locale, design, home }: ReviewProps) {
     return () => { clearTimeout(timer); controller.abort(); };
   }, [home, key, job, failure]);
 
-  const submit = useCallback(async (file: File | "example") => {
+  const submit = useCallback(async (file: File | ExampleKind) => {
     if (active.current || access !== "enabled") return;
     const controller = new AbortController();
     active.current = controller;
@@ -153,15 +153,15 @@ export function useReview({ locale, design, home }: ReviewProps) {
     setFailure(undefined);
     setProgress(undefined);
     setJob("");
-    setName(file === "example" ? "contoh-laporan.pdf" : file.name);
+    setName(typeof file === "string" ? exampleNames[file] : file.name);
     setUpload({ loaded: 0, total: null });
     try {
-      const input = file === "example" ? await fetchExample(signal) : file;
+      const input = typeof file === "string" ? await fetchExample(signal, file) : file;
       const result = await uploadFile(input, signal, setUpload);
       if (signal.aborted) return;
       persist(key, result.job_id);
       setName(result.original_filename);
-      setInitialFilter(file === "example" ? pending?.filter : undefined);
+      setInitialFilter(typeof file === "string" ? pending?.filter : undefined);
       setJob(result.job_id);
       setPending(null);
     } catch (error) {
@@ -178,8 +178,8 @@ export function useReview({ locale, design, home }: ReviewProps) {
   }, [access, key, pending?.filter, setPending]);
 
   useEffect(() => {
-    if (source !== "example" || access !== "enabled" || upload || failure || job) return;
-    const timeout = setTimeout(() => void submit("example"), 0);
+    if (typeof source !== "string" || access !== "enabled" || upload || failure || job) return;
+    const timeout = setTimeout(() => void submit(source), 0);
     return () => clearTimeout(timeout);
   }, [access, failure, source, submit, job, upload]);
 
@@ -195,10 +195,10 @@ export function useReview({ locale, design, home }: ReviewProps) {
     setRecovering(false);
   }
 
-  function choose(files: FileList | "example", filter?: FindingType) {
+  function choose(files: FileList | ExampleKind, filter?: FindingType) {
     if (access !== "enabled" || active.current) return;
     setFileError("");
-    if (files !== "example") {
+    if (typeof files !== "string") {
       if (!files.length) return;
       if (files.length !== 1) {
         setFileError(say("Pilih satu PDF saja.", "Choose one PDF at a time."));
@@ -215,7 +215,7 @@ export function useReview({ locale, design, home }: ReviewProps) {
         return;
       }
     }
-    setPending(files === "example" ? { design, file: "example", filter } : { design, file: files[0] });
+    setPending(typeof files === "string" ? { design, file: files, filter } : { design, file: files[0] });
     if (home) router.push(link("/upload"));
   }
 

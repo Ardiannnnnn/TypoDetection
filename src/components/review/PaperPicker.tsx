@@ -42,7 +42,7 @@ function SampleChoices({ review, ...config }: Edition & { review: Review }) {
   ];
   return <div className="sample-choices">
     {options.map(([kind, title, example]) => <button key={kind} className="sample-choice" data-kind={kind}
-      disabled={review.access !== "enabled"} onClick={() => review.choose("example", kind)}>
+      disabled={review.access !== "enabled"} onClick={() => review.choose("report", kind)}>
       <ReviewSymbol kind={kind}/>
       <strong><span className="sr-only">{say("Buka contoh ", "See example of ")}</span>{title}</strong>
       {example}
@@ -82,7 +82,7 @@ export default function PaperPicker({ home, open, review, children, ...config }:
     {design === "ruang" && <ArrowRight aria-hidden="true"/>}
   </button>;
   const openSample = <button className={design === "ruang" ? "example primary" : "example"} disabled={!ready}
-    onClick={() => review.choose("example")}>
+    onClick={() => review.choose("report")}>
     {say("Buka contoh PDF", "Open sample PDF")}<ArrowRight aria-hidden="true"/>
   </button>;
   const title = home ? say("Periksa ejaan PDF", "Check PDF spelling") : say("Periksa PDF baru", "Check a new PDF");
