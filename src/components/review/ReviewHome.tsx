@@ -63,7 +63,7 @@ export default function ReviewHome({ review, open, selectText, children, ...conf
         </button>
       </div>}
       <div className="review-limit">
-        {review.access === "paid" && <strong>Rp{review.price.toLocaleString("id-ID")} per PDF · </strong>}
+        {review.access === "paid" && <strong>{say("Mulai ", "From ")}Rp{review.price.toLocaleString("id-ID")} per PDF · </strong>}
         {ready && say("Gratis · ", "Free · ")}{say("PDF hingga 500 MiB", "PDF up to 500 MiB")}
         {ready && <span className="drag-hint">{say(" · Bisa diseret ke sini", " · Drop a file here")}</span>}
       </div>
